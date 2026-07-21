@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Native WhatsApp Gateway Engine</title>
+</head>
+<body>
+  <script src="baileys-engine.js"></script>
+  <script>
+    console.log("[Native WA Engine] Starting embedded WhatsApp Web engine...");
+
+    window.initWhatsAppEngine = function() {
+      if (window.BaileysEngine) {
+        window.BaileysEngine.start({
+          onQr: function(qr) {
+            console.log("[Native WA Engine] Received real QR code:", qr);
+            if (window.AndroidBridge) {
+              window.AndroidBridge.onQrReceived(qr);
+            }
+          },
+          onConnected: function(userJid) {
+            console.log("[Native WA Engine] Connected as:", userJid);
+            if (window.AndroidBridge) {
+              window.AndroidBridge.onConnected(userJid);
+            }
+          },
+          onDisconnected: function(reason) {
+            console.log("[Native WA Engine] Disconnected:", reason);
+            if (window.AndroidBridge) {
+              window.AndroidBridge.onDisconnected(reason);
+            }
+          },
+          onMessage: function(msg) {
+            console.log("[Native WA Engine] Message received:", msg);
+            if (window.AndroidBridge) {
+              window.AndroidBridge.onMessageReceived(JSON.stringify(msg));
+            }
+          }
+        });
+      }
+    };
+
+    window.sendWhatsAppMessage = function(to, text) {
+      if (window.BaileysEngine) {
+        return window.BaileysEngine.sendMessage(to, text);
+      }
+      return false;
+    };
+
+    document.addEventListener("DOMContentLoaded", function() {
+      window.initWhatsAppEngine();
+    });
+  </script>
+</body>
+</html>
