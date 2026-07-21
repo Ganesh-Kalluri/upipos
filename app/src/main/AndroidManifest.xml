@@ -46,6 +46,8 @@
             android:name=".connectivity.NodeProcessService"
             android:enabled="true"
             android:exported="false"
+            android:stopWithTask="false"
+            android:foregroundServiceType="connectedDevice"
             android:process=":node" />
 
         <service

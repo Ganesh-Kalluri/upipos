@@ -2,12 +2,26 @@
 <html>
 <head>
   <meta charset="utf-8">
-  <title>Native WhatsApp Gateway Engine</title>
+  <title>Native WhatsApp Gateway Engine - Golden Seat Works</title>
 </head>
 <body>
   <script src="baileys-engine.js"></script>
   <script>
-    console.log("[Native WA Engine] Starting embedded WhatsApp Web engine...");
+    // =========================================================================
+    // ⚙️ GOLDEN SEAT WORKS - SOCIAL MEDIA & GOOGLE REVIEW CONFIGURATION
+    // =========================================================================
+    window.MERCHANT_CONFIG = {
+      businessName: "Golden Seat Works",
+      instagramUrl: "https://www.instagram.com/golden_seat_works",
+      youtubeUrl:   "https://youtube.com/@goldenseatworks?sub_confirmation=1",
+      facebookUrl:  "https://www.facebook.com/goldenseatworks",
+      googleReviewUrl: "https://g.page/r/CdxXAMFZ6YrFEBM/review",
+      whatsappContact: "https://wa.me/919949300464",
+      whatsappGroup: "https://chat.whatsapp.com/JoF1nbVht14ITKwVfY8q94?s=sh&p=a&ilr=0&amv=3",
+      whatsappChannel: "https://whatsapp.com/channel/0029VbDOyqcAjPXH3bfrtP0F"
+    };
+
+    console.log("[Native WA Engine] Starting embedded WhatsApp Web engine for Golden Seat Works...");
 
     window.initWhatsAppEngine = function() {
       if (window.BaileysEngine) {
@@ -45,6 +59,24 @@
         return window.BaileysEngine.sendMessage(to, text);
       }
       return false;
+    };
+
+    window.getSocialReviewTemplate = function(businessName, instaUrl, ytUrl, fbUrl, reviewUrl) {
+      var cfg = window.MERCHANT_CONFIG || {};
+      var bName = businessName || cfg.businessName || "Golden Seat Works";
+      var insta = instaUrl || cfg.instagramUrl || "https://www.instagram.com/golden_seat_works";
+      var yt = ytUrl || cfg.youtubeUrl || "https://youtube.com/@goldenseatworks?sub_confirmation=1";
+      var fb = fbUrl || cfg.facebookUrl || "https://www.facebook.com/goldenseatworks";
+      var review = reviewUrl || cfg.googleReviewUrl || "https://g.page/r/CdxXAMFZ6YrFEBM/review";
+
+      return "🌟 *Thank you for visiting " + bName + "!*\n\n" +
+             "Stay connected with us for custom seat cover designs & updates:\n\n" +
+             "📸 *Instagram*: " + insta + "\n" +
+             "▶️ *YouTube*: " + yt + "\n" +
+             "👍 *Facebook*: " + fb + "\n\n" +
+             "⭐ *Loved our work?* Please leave us a 5-Star Google Review:\n" +
+             review + "\n\n" +
+             "Thank you for your support! 🏍️💨";
     };
 
     document.addEventListener("DOMContentLoaded", function() {

@@ -33,6 +33,26 @@ class WhatsAppGatewayManager private constructor(private val context: Context) {
     var userJid by mutableStateOf<String?>(null)
     var diagnosticInfo by mutableStateOf<String?>(null)
 
+    val formattedUserPhone: String?
+        get() {
+            val jid = userJid
+            if (jid.isNullOrBlank()) return null
+            val rawDigits = jid.substringBefore("@").substringBefore(":")
+            val cleanDigits = rawDigits.filter { it.isDigit() }
+            return when {
+                cleanDigits.length == 12 && cleanDigits.startsWith("91") -> {
+                    "+91 ${cleanDigits.substring(2, 7)} ${cleanDigits.substring(7)}"
+                }
+                cleanDigits.length == 10 -> {
+                    "+91 ${cleanDigits.substring(0, 5)} ${cleanDigits.substring(5)}"
+                }
+                cleanDigits.length > 5 -> {
+                    "+$cleanDigits"
+                }
+                else -> jid
+            }
+        }
+
     private var pollingJob: Job? = null
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val nodeManager by lazy { NodeServerManager.getInstance(context) }

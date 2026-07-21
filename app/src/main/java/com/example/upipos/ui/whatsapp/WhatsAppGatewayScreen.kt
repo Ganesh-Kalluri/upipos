@@ -8,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -179,8 +180,6 @@ fun WhatsAppGatewayScreen(
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(8.dp))
-
                         val displayStatusText = when {
                             manager.isConnected -> "Connected & Ready"
                             manager.statusText == "Node.js Log Output Available" -> "Node.js Engine Initializing..."
@@ -193,6 +192,43 @@ fun WhatsAppGatewayScreen(
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
+
+                        val linkedPhone = manager.formattedUserPhone ?: manager.userJid?.takeIf { it.isNotBlank() }
+                        if (manager.isConnected && !linkedPhone.isNullOrBlank()) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Surface(
+                                color = Color(0xFFE8F5E9),
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        Icons.Default.Phone,
+                                        contentDescription = "Linked Device",
+                                        tint = Color(0xFF2E7D32),
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Column {
+                                        Text(
+                                            text = "Linked WhatsApp Number",
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.Medium,
+                                            color = Color(0xFF2E7D32).copy(alpha = 0.85f)
+                                        )
+                                        Text(
+                                            text = linkedPhone,
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color(0xFF1B5E20)
+                                        )
+                                    }
+                                }
+                            }
+                        }
 
                         Spacer(modifier = Modifier.height(12.dp))
 
@@ -364,15 +400,16 @@ fun WhatsAppGatewayScreen(
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Column {
+                                val connectedNumber = manager.formattedUserPhone ?: manager.userJid?.takeIf { it.isNotBlank() }
                                 Text(
-                                    "WhatsApp Gateway Connected!",
+                                    text = if (!connectedNumber.isNullOrBlank()) "WhatsApp Connected ($connectedNumber)" else "WhatsApp Gateway Connected!",
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color(0xFF1B5E20)
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
-                                    "Automated receipt delivery & alerts active.",
+                                    text = if (!connectedNumber.isNullOrBlank()) "Automated receipt delivery & alerts active for $connectedNumber" else "Automated receipt delivery & alerts active.",
                                     fontSize = 11.sp,
                                     color = Color(0xFF2E7D32)
                                 )
@@ -400,15 +437,60 @@ fun WhatsAppGatewayScreen(
                             fontWeight = FontWeight.Bold
                         )
 
+                        val sharedPrefs = remember { context.getSharedPreferences("UpiPosPrefs", android.content.Context.MODE_PRIVATE) }
+                        val storeName = sharedPrefs.getString("business_name", "")?.takeIf { it.isNotBlank() } ?: "Golden Seat Works"
+                        val instaLink = sharedPrefs.getString("insta_url", "")?.takeIf { it.isNotBlank() } ?: "https://www.instagram.com/golden_seat_works"
+                        val ytLink = sharedPrefs.getString("yt_url", "")?.takeIf { it.isNotBlank() } ?: "https://youtube.com/@goldenseatworks?sub_confirmation=1"
+                        val fbLink = sharedPrefs.getString("fb_url", "")?.takeIf { it.isNotBlank() } ?: "https://www.facebook.com/goldenseatworks"
+                        val reviewLink = sharedPrefs.getString("google_review_url", "")?.takeIf { it.isNotBlank() } ?: "https://g.page/r/CdxXAMFZ6YrFEBM/review"
+
                         // Quick Template Chips
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState())
                         ) {
+                            FilterChip(
+                                selected = messageText.contains(instaLink) && messageText.contains(reviewLink),
+                                onClick = {
+                                    messageText = "🌟 *Thank you for visiting $storeName!*\n\n" +
+                                            "Stay connected with us for exclusive offers & updates:\n\n" +
+                                            "📸 *Instagram*: $instaLink\n" +
+                                            "▶️ *YouTube*: $ytLink\n" +
+                                            "👍 *Facebook*: $fbLink\n\n" +
+                                            "⭐ *Love our service?* Please leave us a 5-Star Google Review:\n" +
+                                            "$reviewLink\n\n" +
+                                            "Thank you for your support! 🙏"
+                                },
+                                label = { Text("🌟 Socials & Review", fontSize = 11.sp, fontWeight = FontWeight.Bold) },
+                                modifier = Modifier.height(30.dp)
+                            )
+                            FilterChip(
+                                selected = messageText.contains("Google Review"),
+                                onClick = {
+                                    messageText = "⭐ *Love our service at $storeName?*\n\n" +
+                                            "Please take a quick minute to give us a 5-Star Google Review:\n" +
+                                            "$reviewLink\n\n" +
+                                            "Your support means the world to us! Thank you! 🙏"
+                                },
+                                label = { Text("⭐ Google Review", fontSize = 11.sp) },
+                                modifier = Modifier.height(30.dp)
+                            )
+                            FilterChip(
+                                selected = messageText.contains("Instagram"),
+                                onClick = {
+                                    messageText = "📸 *Follow $storeName on Instagram!*\n\n" +
+                                            "Check out our latest collections, deals & updates:\n" +
+                                            "$instaLink"
+                                },
+                                label = { Text("📸 Instagram", fontSize = 11.sp) },
+                                modifier = Modifier.height(30.dp)
+                            )
                             FilterChip(
                                 selected = messageText.contains("Receipt"),
                                 onClick = {
-                                    messageText = "🧾 *UPI POS Receipt*\nAmount: ₹1,250.00 | Status: SUCCESS"
+                                    messageText = "🧾 *$storeName Receipt*\nAmount: ₹1,250.00 | Status: SUCCESS"
                                 },
                                 label = { Text("🧾 Receipt", fontSize = 11.sp) },
                                 modifier = Modifier.height(30.dp)
@@ -416,17 +498,9 @@ fun WhatsAppGatewayScreen(
                             FilterChip(
                                 selected = messageText.contains("Alert"),
                                 onClick = {
-                                    messageText = "🔔 *UPI Payment Alert*\n₹500.00 credited via POS terminal."
+                                    messageText = "🔔 *$storeName Payment Alert*\n₹500.00 credited via POS terminal."
                                 },
                                 label = { Text("🔔 Alert", fontSize = 11.sp) },
-                                modifier = Modifier.height(30.dp)
-                            )
-                            FilterChip(
-                                selected = messageText.contains("Hello"),
-                                onClick = {
-                                    messageText = "👋 Hello! Test message from Local WhatsApp Gateway."
-                                },
-                                label = { Text("👋 Hello", fontSize = 11.sp) },
                                 modifier = Modifier.height(30.dp)
                             )
                         }

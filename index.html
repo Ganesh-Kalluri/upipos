@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Golden Seat Works - Review & Subscribe Portal</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <!-- Inline CSS for styling -->
+    <style>
+        :root {
+            --bg-color: #0b0c10;
+            --card-bg: rgba(25, 27, 38, 0.65);
+            --border-color: rgba(212, 175, 55, 0.15);
+            --gold-primary: #d4af37;
+            --gold-glow: rgba(212, 175, 55, 0.3);
+            --gold-gradient: linear-gradient(135deg, #f39c12, #d4af37);
+            --text-main: #f5f6fa;
+            --text-muted: #a0a5b5;
+            --shadow-glow: 0 8px 32px 0 rgba(212, 175, 55, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            overflow-x: hidden;
+            position: relative;
+            padding: 20px;
+        }
+
+        /* Ambient Background Glows */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, var(--gold-glow) 0%, rgba(11, 12, 16, 0) 70%);
+            top: -100px;
+            left: -100px;
+            z-index: -1;
+            filter: blur(40px);
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.15) 0%, rgba(11, 12, 16, 0) 75%);
+            bottom: -150px;
+            right: -150px;
+            z-index: -1;
+            filter: blur(50px);
+        }
+
+        .portal-container {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            z-index: 2;
+            padding-bottom: 80px;
+        }
+
+        /* Logo and Header Styling */
+        header {
+            text-align: center;
+            padding: 20px 0 10px;
+        }
+
+        .logo-container {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .logo-icon {
+            font-size: 2.5rem;
+            color: var(--gold-primary);
+            text-shadow: 0 0 10px var(--gold-glow);
+            margin-bottom: 5px;
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 1.85rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: linear-gradient(to right, #ffffff, #d4af37, #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0px 4px 12px rgba(0, 0, 0, 0.5);
+        }
+
+        .tagline {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            margin-top: 5px;
+            font-weight: 300;
+        }
+
+        /* Section Cards Styling */
+        .section-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: var(--shadow-glow);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .section-card:hover {
+            border-color: rgba(212, 175, 55, 0.3);
+            box-shadow: 0 12px 40px 0 rgba(212, 175, 55, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .section-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title span.number {
+            background: var(--gold-gradient);
+            color: #000;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .section-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 18px;
+            line-height: 1.4;
+        }
+
+        /* Review Comments Grid */
+        .comments-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            max-height: 320px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        /* Custom Scrollbar for comments */
+        .comments-grid::-webkit-scrollbar {
+            width: 4px;
+        }
+        .comments-grid::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 2px;
+        }
+        .comments-grid::-webkit-scrollbar-thumb {
+            background: var(--gold-primary);
+            border-radius: 2px;
+        }
+
+        .comment-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .comment-card:hover {
+            background: rgba(212, 175, 55, 0.05);
+            border-color: rgba(212, 175, 55, 0.3);
+            transform: scale(1.01);
+        }
+
+        .comment-card.selected {
+            background: rgba(212, 175, 55, 0.1);
+            border-color: var(--gold-primary);
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+        }
+
+        .stars {
+            color: #f1c40f;
+            font-size: 0.85rem;
+            margin-bottom: 6px;
+        }
+
+        .comment-text {
+            font-size: 0.85rem;
+            line-height: 1.4;
+            color: var(--text-main);
+            font-style: italic;
+        }
+
+        .copy-hint {
+            position: absolute;
+            right: 12px;
+            top: 12px;
+            font-size: 0.75rem;
+            color: var(--gold-primary);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            font-weight: 500;
+        }
+
+        .comment-card:hover .copy-hint {
+            opacity: 0.8;
+        }
+
+        /* Action Buttons */
+        .btn-google {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            background: var(--gold-gradient);
+            color: #000;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            padding: 16px 24px;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-google:hover {
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.5);
+            transform: scale(1.02);
+        }
+
+        .btn-google:active {
+            transform: scale(0.98);
+        }
+
+        /* Ripple effect indicator on the button */
+        .btn-google.pulse {
+            animation: btn-pulse 1.8s infinite;
+        }
+
+        @keyframes btn-pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.6);
+            }
+            70% {
+                box-shadow: 0 0 0 15px rgba(212, 175, 55, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(212, 175, 55, 0);
+            }
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #1e2029;
+            color: #fff;
+            border: 1px solid var(--gold-primary);
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            opacity: 0;
+            z-index: 1000;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .toast-icon {
+            color: #2ecc71;
+            font-size: 1.1rem;
+        }
+
+        /* Social Channels UIs */
+        .socials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 12px;
+        }
+
+        .social-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 16px;
+            border-radius: 16px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .social-btn.youtube {
+            background: rgba(255, 0, 0, 0.08);
+            color: #ff4d4d;
+        }
+        .social-btn.youtube:hover {
+            background: rgba(255, 0, 0, 0.15);
+            border-color: rgba(255, 0, 0, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .social-btn.instagram {
+            background: rgba(225, 48, 108, 0.08);
+            color: #ff66b2;
+        }
+        .social-btn.instagram:hover {
+            background: rgba(225, 48, 108, 0.15);
+            border-color: rgba(225, 48, 108, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .social-btn.whatsapp {
+            background: rgba(37, 211, 102, 0.08);
+            color: #25d366;
+        }
+        .social-btn.whatsapp:hover {
+            background: rgba(37, 211, 102, 0.15);
+            border-color: rgba(37, 211, 102, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .social-btn.whatsapp-group {
+            background: rgba(18, 140, 126, 0.08);
+            color: #128c7e;
+        }
+        .social-btn.whatsapp-group:hover {
+            background: rgba(18, 140, 126, 0.15);
+            border-color: rgba(18, 140, 126, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .social-btn.whatsapp-channel {
+            background: rgba(7, 94, 84, 0.08);
+            color: #075e54;
+        }
+        .social-btn.whatsapp-channel:hover {
+            background: rgba(7, 94, 84, 0.15);
+            border-color: rgba(7, 94, 84, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .social-btn.facebook {
+            background: rgba(24, 119, 242, 0.08);
+            color: #1877f2;
+        }
+        .social-btn.facebook:hover {
+            background: rgba(24, 119, 242, 0.15);
+            border-color: rgba(24, 119, 242, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .social-btn svg {
+            width: 28px;
+            height: 28px;
+            fill: currentColor;
+        }
+
+        .social-btn span {
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            font-weight: 400;
+            text-align: center;
+        }
+
+        /* Owner Toggle & Dashboard Dashboard */
+        .owner-toggle-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .btn-toggle-dashboard {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 8px 16px;
+            font-size: 0.8rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-toggle-dashboard:hover {
+            color: var(--gold-primary);
+            border-color: var(--gold-primary);
+        }
+
+        .dashboard-panel {
+            display: none;
+            margin-top: 20px;
+            background: #14161d;
+            border: 1px dashed var(--gold-primary);
+            border-radius: 20px;
+            padding: 24px;
+            flex-direction: column;
+            gap: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+        }
+
+        .dashboard-panel.show {
+            display: flex;
+        }
+
+        .dashboard-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--gold-primary);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+            padding-bottom: 8px;
+            margin-bottom: 5px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .form-group input, .form-group select {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.85rem;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--gold-primary);
+            outline: none;
+        }
+
+        .btn-print {
+            background: #27ae60;
+            color: white;
+            font-family: inherit;
+            font-weight: 700;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .btn-print:hover {
+            background: #2ecc71;
+        }
+
+        /* Printable Poster Template - HIDDEN IN SCREEN VIEW BY DEFAULT */
+        #poster-print-area {
+            display: none;
+        }
+
+        /* Print Media Styles */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            body::before, body::after {
+                display: none !important;
+            }
+
+            .portal-container, .toast, .owner-toggle-container, .dashboard-panel {
+                display: none !important;
+            }
+
+            #poster-print-area {
+                display: flex !important;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                width: 100vw;
+                height: 100vh;
+                padding: 40px;
+                box-sizing: border-box;
+                background: #ffffff;
+                color: #000000;
+                text-align: center;
+            }
+
+            .print-border {
+                border: 8px double #000000;
+                width: 100%;
+                height: 100%;
+                padding: 40px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: space-between;
+                box-sizing: border-box;
+            }
+
+            .print-header h1 {
+                font-family: 'Outfit', sans-serif;
+                font-size: 3.5rem !important;
+                font-weight: 800 !important;
+                letter-spacing: 4px !important;
+                text-transform: uppercase;
+                background: none !important;
+                -webkit-text-fill-color: #000000 !important;
+                color: #000000 !important;
+                margin-bottom: 10px;
+            }
+
+            .print-header p.print-tagline {
+                font-size: 1.5rem;
+                font-weight: 400;
+                color: #444;
+                letter-spacing: 2px;
+                text-transform: uppercase;
+            }
+
+            .print-offer {
+                margin: 25px 0;
+                border-top: 3px solid #000;
+                border-bottom: 3px solid #000;
+                padding: 20px 0;
+                width: 80%;
+            }
+
+            .print-offer-title {
+                font-size: 2.2rem;
+                font-weight: 800;
+                margin-bottom: 5px;
+                text-transform: uppercase;
+            }
+
+            .print-offer-sub {
+                font-size: 1.2rem;
+                color: #333;
+            }
+
+            .print-qr-container {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 15px;
+            }
+
+            .print-qr-image {
+                width: 320px;
+                height: 320px;
+                border: 1px solid #000;
+                padding: 10px;
+                background: #fff;
+            }
+
+            .print-qr-instruction {
+                font-size: 1.4rem;
+                font-weight: 700;
+                color: #000;
+                max-width: 500px;
+                line-height: 1.4;
+            }
+
+            .print-socials {
+                display: flex;
+                justify-content: center;
+                gap: 50px;
+                margin-top: 20px;
+            }
+
+            .print-social-item {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                font-size: 1.2rem;
+                font-weight: 600;
+            }
+
+            .print-social-item svg {
+                width: 24px;
+                height: 24px;
+                fill: #000000;
+            }
+
+            .print-footer {
+                font-size: 0.9rem;
+                color: #555;
+                font-style: italic;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Main Mobile UI Client -->
+    <div class="portal-container">
+        
+        <header>
+            <div class="logo-container">
+                <div class="logo-icon">🏍️💨</div>
+                <h1 id="shop-title">Golden Seat Works</h1>
+                <div class="tagline">Premium Custom Seat Covers & Upholstery</div>
+            </div>
+        </header>
+
+        <!-- Step 1: Copy Preset Review -->
+        <div class="section-card">
+            <div class="section-title">
+                <span class="number">1</span>
+                <span>Select Feedback to Copy</span>
+            </div>
+            <div class="section-desc">
+                Tap on any positive comment below that matches your experience. It will be copied to your clipboard automatically.
+            </div>
+            
+            <div class="comments-grid" id="comments-container">
+                <!-- Comments generated dynamically by JS -->
+            </div>
+        </div>
+
+        <!-- Step 2: Open Google & Paste -->
+        <div class="section-card">
+            <div class="section-title">
+                <span class="number">2</span>
+                <span>Post Review on Google</span>
+            </div>
+            <div class="section-desc">
+                Once copied, tap the button below. Select <strong style="color:var(--gold-primary);">5 Stars</strong> on Google, paste the review comment, and submit!
+            </div>
+            
+            <a href="https://g.page/r/CdxXAMFZ6YrFEBM/review" target="_blank" class="btn-google" id="btn-google-review">
+                <span>⭐ Write Review on Google</span>
+            </a>
+        </div>
+
+        <!-- Social Media Subscriptions -->
+        <div class="section-card">
+            <div class="section-title">
+                <span>Follow & Subscribe</span>
+            </div>
+            <div class="section-desc">
+                Keep up with our latest custom seat cover designs, foam modifications, and shop videos!
+            </div>
+            
+            <div class="socials-grid">
+                <!-- YouTube -->
+                <a href="https://youtube.com/@goldenseatworks?sub_confirmation=1" target="_blank" class="social-btn youtube">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M23.498 6.163a3.003 3.003 0 0 0-2.11-2.11C19.518 3.545 12 3.545 12 3.545s-7.518 0-9.388.508a3.003 3.003 0 0 0-2.11 2.11C0 8.033 0 12 0 12s0 3.967.502 5.837a3.003 3.003 0 0 0 2.11 2.11c1.87.508 9.388.508 9.388.508s7.518 0 9.388-.508a3.003 3.003 0 0 0 2.11-2.11C24 15.967 24 12 24 12s0-3.967-.502-5.837zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                    </svg>
+                    YouTube
+                    <span>Subscribe</span>
+                </a>
+                
+                <!-- Instagram -->
+                <a href="https://www.instagram.com/golden_seat_works" target="_blank" class="social-btn instagram">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.051.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/>
+                    </svg>
+                    Instagram
+                    <span>Follow</span>
+                </a>
+
+                <!-- WhatsApp -->
+                <a href="https://wa.me/919949300464" target="_blank" class="social-btn whatsapp">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.717-1.458L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.37 9.864-9.799.002-2.63-1.023-5.101-2.885-6.968C16.59 1.97 14.12 .945 11.5 .945c-5.445 0-9.87 4.371-9.874 9.799-.001 1.77.476 3.498 1.38 5.048L1.933 21.68l6.196-1.611c1.517.828 3.197 1.265 4.872 1.265zm10.742-7.393c-.292-.146-1.727-.852-1.995-.95-.267-.099-.463-.146-.659.146-.195.292-.756.95-.928 1.146-.171.195-.341.219-.633.073-1.884-.944-2.99-1.92-3.882-3.45-.237-.407-.101-.627.045-.772.131-.131.292-.341.439-.512.146-.171.195-.292.292-.487.099-.195.05-.366-.025-.512-.074-.146-.659-1.586-.903-2.172-.237-.573-.48-.494-.659-.503-.169-.008-.363-.01-.557-.01-.195 0-.512.073-.78.366-.268.292-1.024 1.001-1.024 2.439 0 1.439 1.049 2.83 1.195 3.025.147.195 2.062 3.149 4.996 4.417.697.302 1.242.483 1.666.618.702.223 1.341.192 1.847.116.564-.085 1.727-.707 1.972-1.39.244-.683.244-1.268.171-1.39-.074-.122-.268-.195-.561-.341z"/>
+                    </svg>
+                    WhatsApp
+                    <span>Chat Us</span>
+                </a>
+
+                <!-- WhatsApp Group -->
+                <a href="https://chat.whatsapp.com/JoF1nbVht14ITKwVfY8q94?s=sh&p=a&ilr=0&amv=3" target="_blank" class="social-btn whatsapp-group">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.717-1.458L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.37 9.864-9.799.002-2.63-1.023-5.101-2.885-6.968C16.59 1.97 14.12 .945 11.5 .945c-5.445 0-9.87 4.371-9.874 9.799-.001 1.77.476 3.498 1.38 5.048L1.933 21.68l6.196-1.611c1.517.828 3.197 1.265 4.872 1.265zm10.742-7.393c-.292-.146-1.727-.852-1.995-.95-.267-.099-.463-.146-.659.146-.195.292-.756.95-.928 1.146-.171.195-.341.219-.633.073-1.884-.944-2.99-1.92-3.882-3.45-.237-.407-.101-.627.045-.772.131-.131.292-.341.439-.512.146-.171.195-.292.292-.487.099-.195.05-.366-.025-.512-.074-.146-.659-1.586-.903-2.172-.237-.573-.48-.494-.659-.503-.169-.008-.363-.01-.557-.01-.195 0-.512.073-.78.366-.268.292-1.024 1.001-1.024 2.439 0 1.439 1.049 2.83 1.195 3.025.147.195 2.062 3.149 4.996 4.417.697.302 1.242.483 1.666.618.702.223 1.341.192 1.847.116.564-.085 1.727-.707 1.972-1.39.244-.683.244-1.268.171-1.39-.074-.122-.268-.195-.561-.341z"/>
+                    </svg>
+                    WhatsApp Group
+                    <span>Join Group</span>
+                </a>
+
+                <!-- WhatsApp Channel -->
+                <a href="https://whatsapp.com/channel/0029VbDOyqcAjPXH3bfrtP0F" target="_blank" class="social-btn whatsapp-channel">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.717-1.458L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.37 9.864-9.799.002-2.63-1.023-5.101-2.885-6.968C16.59 1.97 14.12 .945 11.5 .945c-5.445 0-9.87 4.371-9.874 9.799-.001 1.77.476 3.498 1.38 5.048L1.933 21.68l6.196-1.611c1.517.828 3.197 1.265 4.872 1.265zm10.742-7.393c-.292-.146-1.727-.852-1.995-.95-.267-.099-.463-.146-.659.146-.195.292-.756.95-.928 1.146-.171.195-.341.219-.633.073-1.884-.944-2.99-1.92-3.882-3.45-.237-.407-.101-.627.045-.772.131-.131.292-.341.439-.512.146-.171.195-.292.292-.487.099-.195.05-.366-.025-.512-.074-.146-.659-1.586-.903-2.172-.237-.573-.48-.494-.659-.503-.169-.008-.363-.01-.557-.01-.195 0-.512.073-.78.366-.268.292-1.024 1.001-1.024 2.439 0 1.439 1.049 2.83 1.195 3.025.147.195 2.062 3.149 4.996 4.417.697.302 1.242.483 1.666.618.702.223 1.341.192 1.847.116.564-.085 1.727-.707 1.972-1.39.244-.683.244-1.268.171-1.39-.074-.122-.268-.195-.561-.341z"/>
+                    </svg>
+                    WhatsApp Channel
+                    <span>Follow Us</span>
+                </a>
+
+                <!-- Facebook -->
+                <a href="https://www.facebook.com/goldenseatworks" target="_blank" class="social-btn facebook">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                    </svg>
+                    Facebook
+                    <span>Connect</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Dashboard Toggle Button -->
+        <div class="owner-toggle-container">
+            <button class="btn-toggle-dashboard" id="toggle-dashboard-btn" onclick="toggleDashboard()">
+                ⚙️ Business Owner Tools
+            </button>
+        </div>
+
+        <!-- Dashboard Panel -->
+        <div class="dashboard-panel" id="dashboard-panel">
+            <div class="dashboard-title">Flyer Design Panel</div>
+            
+            <div class="form-group">
+                <label for="flyer-title">Flyer Headline</label>
+                <input type="text" id="flyer-title" value="Support Golden Seat Works!">
+            </div>
+
+            <div class="form-group">
+                <label for="flyer-subtitle">Marketing Subtitle</label>
+                <input type="text" id="flyer-subtitle" value="Loved our custom seat cover work? Share it with the community!">
+            </div>
+
+            <div class="form-group">
+                <label for="flyer-offer">Offer / Call to Action (Optional)</label>
+                <input type="text" id="flyer-offer" value="Scan the QR Code to Review Us & Subscribe!">
+            </div>
+
+            <div class="form-group">
+                <label for="qr-selection">QR Code Target Link</label>
+                <select id="qr-selection" onchange="updateQrPreview()">
+                    <option value="direct">Direct Google Review Link</option>
+                    <option value="portal">Landing Portal Page (This app)</option>
+                </select>
+            </div>
+
+            <button class="btn-print" onclick="printFlyer()">🖨️ Open Print Window</button>
+        </div>
+
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <span class="toast-icon">✓</span>
+        <span id="toast-text">Comment copied! Ready to paste.</span>
+    </div>
+
+
+    <!-- Printable Poster Area -->
+    <div id="poster-print-area">
+        <div class="print-border">
+            <div class="print-header">
+                <h1 id="print-shop-name">Golden Seat Works</h1>
+                <p class="print-tagline">Premium Seat Customization & Upholstery</p>
+            </div>
+
+            <div class="print-offer">
+                <div class="print-offer-title" id="print-poster-title">Support Golden Seat Works!</div>
+                <div class="print-offer-sub" id="print-poster-subtitle">Loved our custom seat cover work? Share it with the community!</div>
+            </div>
+
+            <div class="print-qr-container">
+                <img class="print-qr-image" id="print-qr-img" src="" alt="QR Code">
+                <div class="print-qr-instruction" id="print-poster-offer">Scan the QR Code to Review Us & Subscribe!</div>
+            </div>
+
+            <div class="print-socials">
+                <div class="print-social-item">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M23.498 6.163a3.003 3.003 0 0 0-2.11-2.11C19.518 3.545 12 3.545 12 3.545s-7.518 0-9.388.508a3.003 3.003 0 0 0-2.11 2.11C0 8.033 0 12 0 12s0 3.967.502 5.837a3.003 3.003 0 0 0 2.11 2.11c1.87.508 9.388.508 9.388.508s7.518 0 9.388-.508a3.003 3.003 0 0 0 2.11-2.11C24 15.967 24 12 24 12s0-3.967-.502-5.837zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                    </svg>
+                    YouTube: @goldenseatworks
+                </div>
+                <div class="print-social-item">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.051.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/>
+                    </svg>
+                    Instagram: @golden_seat_works
+                </div>
+                <div class="print-social-item">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.717-1.458L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.37 9.864-9.799.002-2.63-1.023-5.101-2.885-6.968C16.59 1.97 14.12 .945 11.5 .945c-5.445 0-9.87 4.371-9.874 9.799-.001 1.77.476 3.498 1.38 5.048L1.933 21.68l6.196-1.611c1.517.828 3.197 1.265 4.872 1.265zm10.742-7.393c-.292-.146-1.727-.852-1.995-.95-.267-.099-.463-.146-.659.146-.195.292-.756.95-.928 1.146-.171.195-.341.219-.633.073-1.884-.944-2.99-1.92-3.882-3.45-.237-.407-.101-.627.045-.772.131-.131.292-.341.439-.512.146-.171.195-.292.292-.487.099-.195.05-.366-.025-.512-.074-.146-.659-1.586-.903-2.172-.237-.573-.48-.494-.659-.503-.169-.008-.363-.01-.557-.01-.195 0-.512.073-.78.366-.268.292-1.024 1.001-1.024 2.439 0 1.439 1.049 2.83 1.195 3.025.147.195 2.062 3.149 4.996 4.417.697.302 1.242.483 1.666.618.702.223 1.341.192 1.847.116.564-.085 1.727-.707 1.972-1.39.244-.683.244-1.268.171-1.39-.074-.122-.268-.195-.561-.341z"/>
+                    </svg>
+                    WhatsApp Chat: +91 99493 00464
+                </div>
+                <div class="print-social-item">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.717-1.458L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.37 9.864-9.799.002-2.63-1.023-5.101-2.885-6.968C16.59 1.97 14.12 .945 11.5 .945c-5.445 0-9.87 4.371-9.874 9.799-.001 1.77.476 3.498 1.38 5.048L1.933 21.68l6.196-1.611c1.517.828 3.197 1.265 4.872 1.265zm10.742-7.393c-.292-.146-1.727-.852-1.995-.95-.267-.099-.463-.146-.659.146-.195.292-.756.95-.928 1.146-.171.195-.341.219-.633.073-1.884-.944-2.99-1.92-3.882-3.45-.237-.407-.101-.627.045-.772.131-.131.292-.341.439-.512.146-.171.195-.292.292-.487.099-.195.05-.366-.025-.512-.074-.146-.659-1.586-.903-2.172-.237-.573-.48-.494-.659-.503-.169-.008-.363-.01-.557-.01-.195 0-.512.073-.78.366-.268.292-1.024 1.001-1.024 2.439 0 1.439 1.049 2.83 1.195 3.025.147.195 2.062 3.149 4.996 4.417.697.302 1.242.483 1.666.618.702.223 1.341.192 1.847.116.564-.085 1.727-.707 1.972-1.39.244-.683.244-1.268.171-1.39-.074-.122-.268-.195-.561-.341z"/>
+                    </svg>
+                    WhatsApp Group: JoF1nbVht14ITKwVfY8q94
+                </div>
+                <div class="print-social-item">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.717-1.458L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.37 9.864-9.799.002-2.63-1.023-5.101-2.885-6.968C16.59 1.97 14.12 .945 11.5 .945c-5.445 0-9.87 4.371-9.874 9.799-.001 1.77.476 3.498 1.38 5.048L1.933 21.68l6.196-1.611c1.517.828 3.197 1.265 4.872 1.265zm10.742-7.393c-.292-.146-1.727-.852-1.995-.95-.267-.099-.463-.146-.659.146-.195.292-.756.95-.928 1.146-.171.195-.341.219-.633.073-1.884-.944-2.99-1.92-3.882-3.45-.237-.407-.101-.627.045-.772.131-.131.292-.341.439-.512.146-.171.195-.292.292-.487.099-.195.05-.366-.025-.512-.074-.146-.659-1.586-.903-2.172-.237-.573-.48-.494-.659-.503-.169-.008-.363-.01-.557-.01-.195 0-.512.073-.78.366-.268.292-1.024 1.001-1.024 2.439 0 1.439 1.049 2.83 1.195 3.025.147.195 2.062 3.149 4.996 4.417.697.302 1.242.483 1.666.618.702.223 1.341.192 1.847.116.564-.085 1.727-.707 1.972-1.39.244-.683.244-1.268.171-1.39-.074-.122-.268-.195-.561-.341z"/>
+                    </svg>
+                    WhatsApp Channel: 0029VbDOyqcAjPXH3bfrtP0F
+                </div>
+                <div class="print-social-item">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                    </svg>
+                    Facebook: goldenseatworks
+                </div>
+            </div>
+
+            <div class="print-footer">
+                Thank you for your support!
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // Preset positive review comments for Golden Seat Works (GSW)
+        const comments = [
+            "Excellent custom seat cover work! The fit and finish are absolutely perfect. Highly professional service.",
+            "Got my bike seat customized here. The comfort is top-notch now, and the padding is perfect for long rides!",
+            "Super clean work! The stitching details on my seat covers look amazing. Golden Seat Works is the best.",
+            "Prompt service, reasonable pricing, and extremely high-quality materials. Highly recommend their upholstery services!",
+            "Outstanding cushioning and modification work. Complete value for money. Very polite and helpful technicians.",
+            "Very satisfied with their work! The finish is premium, and it fits exactly like an OEM seat cover. 5 stars!"
+        ];
+
+        // Google Review URL
+        const googleReviewUrl = "https://g.page/r/CdxXAMFZ6YrFEBM/review";
+
+        // Render Comments in customer view
+        function renderComments() {
+            const container = document.getElementById('comments-container');
+            container.innerHTML = '';
+            
+            comments.forEach((text, index) => {
+                const card = document.createElement('div');
+                card.className = 'comment-card';
+                card.onclick = () => selectComment(index, text, card);
+                
+                card.innerHTML = `
+                    <div class="stars">⭐⭐⭐⭐⭐</div>
+                    <div class="comment-text">"${text}"</div>
+                    <span class="copy-hint">Tap to Copy</span>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Handle comment selection
+        function selectComment(index, text, cardElement) {
+            // Remove previous selections
+            document.querySelectorAll('.comment-card').forEach(c => c.classList.remove('selected'));
+            
+            // Mark current card as selected
+            cardElement.classList.add('selected');
+            
+            // Copy text to clipboard
+            navigator.clipboard.writeText(text).then(() => {
+                showToast(`Review Comment #${index + 1} copied!`);
+                
+                // Add pulse effect to google review button to guide user
+                const btn = document.getElementById('btn-google-review');
+                btn.classList.add('pulse');
+            }).catch(err => {
+                console.error('Could not copy text: ', err);
+                // Fallback direct notice
+                showToast('Tap Google Review below and write your thoughts!');
+            });
+        }
+
+        // Show custom toast notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-text').innerText = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Toggle Business Dashboard
+        function toggleDashboard() {
+            const panel = document.getElementById('dashboard-panel');
+            panel.classList.toggle('show');
+            
+            // Scroll to dashboard if opened
+            if (panel.classList.contains('show')) {
+                panel.scrollIntoView({ behavior: 'smooth' });
+                // Make sure poster preview has valid image source
+                updateQrPreview();
+            }
+        }
+
+        // Update the QR preview image and text for printing
+        function updateQrPreview() {
+            const qrSelection = document.getElementById('qr-selection').value;
+            const qrImg = document.getElementById('print-qr-img');
+            
+            let qrData = "";
+            if (qrSelection === 'direct') {
+                qrData = googleReviewUrl;
+            } else {
+                // If portal is selected, print with the hosted url (or local path fallback)
+                qrData = window.location.href;
+            }
+            
+            // Use QR Server API to generate QR code dynamically
+            const encodedData = encodeURIComponent(qrData);
+            qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodedData}&margin=10`;
+        }
+
+        // Print Flyer Trigger
+        function printFlyer() {
+            // Update print fields from form inputs
+            document.getElementById('print-poster-title').innerText = document.getElementById('flyer-title').value;
+            document.getElementById('print-poster-subtitle').innerText = document.getElementById('flyer-subtitle').value;
+            document.getElementById('print-poster-offer').innerText = document.getElementById('flyer-offer').value;
+            
+            // Ensure QR image is loaded
+            updateQrPreview();
+            
+            // Allow a small delay for image loading then open browser print prompt
+            setTimeout(() => {
+                window.print();
+            }, 500);
+        }
+
+        // Initialize on load
+        window.onload = () => {
+            renderComments();
+            updateQrPreview();
+        };
+    </script>
+</body>
+</html>

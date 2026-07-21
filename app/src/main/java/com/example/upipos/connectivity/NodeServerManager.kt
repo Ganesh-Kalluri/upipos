@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 
+import android.os.Build
+
 class NodeServerManager private constructor(private val context: Context) {
 
     companion object {
@@ -29,10 +31,13 @@ class NodeServerManager private constructor(private val context: Context) {
         isStarted = true
 
         try {
-            // Start Node.js in a SEPARATE process via NodeProcessService
-            // If libnode.so crashes, only the :node process dies, not the main UI
+            // Start Node.js in a SEPARATE process via NodeProcessService as a Foreground Service
             val intent = Intent(context, NodeProcessService::class.java)
-            context.startService(intent)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.startForegroundService(intent)
+            } else {
+                context.startService(intent)
+            }
             Log.i(TAG, "Started NodeProcessService in separate :node process")
         } catch (e: Exception) {
             nodeError = "Failed to start Node process: ${e.message}"

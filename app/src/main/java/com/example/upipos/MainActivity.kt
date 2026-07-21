@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import com.example.upipos.connectivity.WhatsAppGatewayManager
 import com.example.upipos.theme.UPIPOSTheme
 
 class MainActivity : ComponentActivity(), SharedPreferences.OnSharedPreferenceChangeListener {
@@ -23,6 +24,9 @@ class MainActivity : ComponentActivity(), SharedPreferences.OnSharedPreferenceCh
     sharedPrefs = getSharedPreferences("UpiPosHotspotPrefs", Context.MODE_PRIVATE)
     sharedPrefs.registerOnSharedPreferenceChangeListener(this)
     updateKeepScreenOnFlag()
+
+    // Pre-start Node.js WhatsApp Gateway engine in background on app launch
+    WhatsAppGatewayManager.getInstance(applicationContext).startGateway()
 
     enableEdgeToEdge()
     setContent {
